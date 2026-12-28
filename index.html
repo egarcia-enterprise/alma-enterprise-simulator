@@ -717,7 +717,7 @@
           btn.classList.add('text-slate-700');
         }
       });
-      renderWidgetPreview();
+      calculateImpact();
     }
 
     function setFeeMode(mode) {
@@ -731,7 +731,7 @@
         sBtn.className = 'flex-1 py-1 px-2 rounded-md bg-slate-900 text-white font-semibold transition-all';
         mBtn.className = 'flex-1 py-1 px-2 rounded-md text-slate-600 font-semibold hover:text-slate-900 transition-all';
       }
-      renderWidgetPreview();
+      calculateImpact();
     }
 
     function switchWidgetTab(tab) {
@@ -761,9 +761,15 @@
       return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
+    function getBuyerShareRate(takeRate, n, mode) {
+      if (mode !== 'shared') return 0;
+      const cap = n >= 10 ? 0.025 : 0.015;
+      return Math.min(takeRate, cap);
+    }
+
     function getScheduleRows(basket, n, mode) {
-      const isLongPlan = n >= 10;
-      const buyerFeePct = mode === 'shared' ? (isLongPlan ? 0.045 : 0.015) : 0;
+      const takeRate = parseFloat(document.getElementById('input-take-rate')?.value || '2.5') / 100;
+      const buyerFeePct = getBuyerShareRate(takeRate, n, mode);
       const buyerFee = basket * buyerFeePct;
       const baseInstallment = basket / n;
 
@@ -1027,21 +1033,26 @@
       const netAnnualLift = projectedAnnualGMV - baseAnnualGMV;
       const liftPercentage = (netAnnualLift / baseAnnualGMV) * 100;
 
-      // Net-of-fee CFO economics
-      const almaFeeCost = bnplGMV * takeRate;
+      // Net-of-fee CFO economics (synced to Fee compartido & selected plan)
+      const buyerShareRate = getBuyerShareRate(takeRate, selectedPlan, feeMode);
+      const effectiveMerchantTakeRate = Math.max(0, takeRate - buyerShareRate);
+      const almaFeeCost = bnplGMV * effectiveMerchantTakeRate;
       const netGMVAfterFee = netAnnualLift - almaFeeCost;
       const netLiftAfterFeePct = (netGMVAfterFee / baseAnnualGMV) * 100;
       const grossProfitLift = netAnnualLift * grossMargin;
       const netProfitAfterFee = grossProfitLift - almaFeeCost;
-      const paybackMultiple = almaFeeCost > 0 ? (grossProfitLift / almaFeeCost) : 0;
+      const isZeroMerchantFee = almaFeeCost <= 0.01;
+      const paybackMultiple = isZeroMerchantFee ? Infinity : (grossProfitLift / almaFeeCost);
 
       document.getElementById('metric-base-gmv').innerText = formatEUR(baseAnnualGMV);
       document.getElementById('metric-proj-gmv').innerText = formatEUR(projectedAnnualGMV);
       document.getElementById('metric-net-lift').innerText = '+' + formatEUR(netAnnualLift);
       document.getElementById('metric-lift-pct').innerText = '+' + liftPercentage.toFixed(2) + '% gross growth';
 
-      document.getElementById('metric-alma-fee').innerText = '-' + formatEUR(almaFeeCost);
-      document.getElementById('metric-bnpl-gmv').innerText = `on ${formatEUR(bnplGMV)} financed GMV`;
+      document.getElementById('metric-alma-fee').innerText = isZeroMerchantFee ? '0 €' : '-' + formatEUR(almaFeeCost);
+      document.getElementById('metric-bnpl-gmv').innerText = feeMode === 'shared'
+        ? `on ${formatEUR(bnplGMV)} · ${(effectiveMerchantTakeRate * 100).toFixed(1)}% merchant / ${(buyerShareRate * 100).toFixed(1)}% buyer`
+        : `on ${formatEUR(bnplGMV)} financed GMV (${(effectiveMerchantTakeRate * 100).toFixed(1)}% merchant fee)`;
       document.getElementById('metric-net-after-fee').innerText = (netGMVAfterFee >= 0 ? '+' : '') + formatEUR(netGMVAfterFee);
       document.getElementById('metric-net-after-fee-pct').innerText = `${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}% net of Alma take rate`;
 
@@ -1050,9 +1061,11 @@
       const paybackCard = document.getElementById('payback-card');
 
       profitEl.innerText = (netProfitAfterFee >= 0 ? '+' : '') + formatEUR(netProfitAfterFee);
-      multEl.innerText = `${paybackMultiple.toFixed(1)}x gross margin return on fee`;
+      multEl.innerText = isZeroMerchantFee
+        ? '∞ (100% buyer-covered)'
+        : `${paybackMultiple.toFixed(1)}x gross margin return on fee`;
 
-      if (paybackMultiple >= 1.0) {
+      if (isZeroMerchantFee || paybackMultiple >= 1.0) {
         profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1';
         multEl.className = 'text-[10px] text-emerald-300 font-mono font-semibold mt-1';
         paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-emerald-500/40 shadow-sm';
@@ -1062,11 +1075,16 @@
         paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-rose-500/40 shadow-sm';
       }
 
+      const feeLabelText = feeMode === 'shared'
+        ? `${(effectiveMerchantTakeRate * 100).toFixed(1)}% effective merchant fee (shared fee)`
+        : `${(effectiveMerchantTakeRate * 100).toFixed(1)}% fee`;
+      const paybackText = isZeroMerchantFee ? '100% covered by buyer share' : `pays back the Alma fee ${paybackMultiple.toFixed(1)}x`;
+
       document.getElementById('summary-headline').innerHTML =
-        `Net of Alma’s ${(takeRate * 100).toFixed(1)}% fee, this merchant captures <span class="text-alma-mint font-mono">${netGMVAfterFee >= 0 ? '+' : ''}${formatEUR(netGMVAfterFee)}</span> in Net Annual GMV (${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}%).`;
+        `Net of Alma’s ${feeLabelText}, this merchant captures <span class="text-alma-mint font-mono">${netGMVAfterFee >= 0 ? '+' : ''}${formatEUR(netGMVAfterFee)}</span> in Net Annual GMV (${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}%).`;
 
       document.getElementById('summary-subtext').innerText =
-        `Gross lift of ${formatEUR(netAnnualLift)} (+${liftPercentage.toFixed(1)}%) minus ${formatEUR(almaFeeCost)} estimated Alma fee across ${Math.round(bnplOrdersAnnual).toLocaleString('es-ES')} financed orders. At ${Math.round(grossMargin * 100)}% gross margin, incremental profit pays back the Alma fee ${paybackMultiple.toFixed(1)}x (${netProfitAfterFee >= 0 ? '+' : ''}${formatEUR(netProfitAfterFee)} net profit impact).`;
+        `Gross lift of ${formatEUR(netAnnualLift)} (+${liftPercentage.toFixed(1)}%) minus ${formatEUR(almaFeeCost)} estimated merchant fee across ${Math.round(bnplOrdersAnnual).toLocaleString('es-ES')} financed orders. At ${Math.round(grossMargin * 100)}% gross margin, incremental profit ${paybackText} (${netProfitAfterFee >= 0 ? '+' : ''}${formatEUR(netProfitAfterFee)} net profit impact).`;
 
       renderWidgetPreview();
       updateCharts(baseAnnualGMV, projectedAnnualGMV, netAnnualLift);
