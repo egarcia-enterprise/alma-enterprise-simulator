@@ -265,6 +265,34 @@
                 <span>+80%</span>
               </div>
             </div>
+
+            <!-- INPUT 6: ALMA MERCHANT TAKE RATE % -->
+            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+              <div class="flex justify-between text-xs">
+                <label class="text-slate-300 font-medium">Alma Merchant Take Rate (%)</label>
+                <span id="val-take-rate" class="font-mono text-orange-400 font-bold">2.5%</span>
+              </div>
+              <input type="range" id="input-take-rate" min="1.0" max="4.5" step="0.1" value="2.5" class="w-full accent-orange-500 cursor-pointer">
+              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+                <span>1.0%</span>
+                <span>2.5%</span>
+                <span>4.5%</span>
+              </div>
+            </div>
+
+            <!-- INPUT 7: MERCHANT GROSS MARGIN % -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <label class="text-slate-300 font-medium">Merchant Gross Margin (%)</label>
+                <span id="val-margin" class="font-mono text-alma-mint font-bold">42%</span>
+              </div>
+              <input type="range" id="input-margin" min="20" max="70" step="1" value="42" class="w-full accent-emerald-500 cursor-pointer">
+              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+                <span>20%</span>
+                <span>45%</span>
+                <span>70%</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -412,9 +440,30 @@
           </div>
 
           <div class="bg-alma-card p-4 rounded-xl border border-alma-border shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[11px] text-slate-400 font-medium">Net Incremental GMV Lift</div>
+            <div class="text-[11px] text-slate-400 font-medium">Gross Incremental GMV Lift</div>
             <div id="metric-net-lift" class="text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1">+4.435.200 €</div>
-            <div id="metric-lift-pct" class="text-[10px] text-alma-mint font-medium mt-1">+6.22% overall growth</div>
+            <div id="metric-lift-pct" class="text-[10px] text-alma-mint font-medium mt-1">+6.22% gross growth</div>
+          </div>
+        </div>
+
+        <!-- CFO NET-OF-FEE ECONOMICS STRIP -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-orange-500/30 shadow-sm">
+            <div class="text-[11px] text-orange-300 font-medium">Estimated Alma Fee Cost</div>
+            <div id="metric-alma-fee" class="text-lg sm:text-xl font-mono font-extrabold text-orange-400 mt-1">-385.440 €</div>
+            <div id="metric-bnpl-gmv" class="text-[10px] text-slate-400 mt-1">on 15.417.600 € financed GMV</div>
+          </div>
+
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-alma-border shadow-sm">
+            <div class="text-[11px] text-slate-300 font-medium">Net GMV Lift (After Fee)</div>
+            <div id="metric-net-after-fee" class="text-lg sm:text-xl font-mono font-extrabold text-white mt-1">+4.049.760 €</div>
+            <div id="metric-net-after-fee-pct" class="text-[10px] text-alma-mint font-medium mt-1">+5.68% net of Alma take rate</div>
+          </div>
+
+          <div id="payback-card" class="bg-slate-900/90 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
+            <div class="text-[11px] text-emerald-300 font-medium">CFO Profit &amp; Fee Payback</div>
+            <div id="metric-net-profit" class="text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1">+1.477.344 €</div>
+            <div id="metric-payback-mult" class="text-[10px] text-emerald-300 font-mono font-semibold mt-1">4.8x gross margin return on fee</div>
           </div>
         </div>
 
@@ -623,10 +672,10 @@
     let currentBasketEUR = 243;
 
     const PRESETS = {
-      home:        { visitors: 1200000, conv: 1.5, aov: 420, adoption: 22, lift: 38 },
-      sports:      { visitors: 1500000, conv: 2.2, aov: 180, adoption: 16, lift: 35 },
-      electronics: { visitors: 2000000, conv: 1.8, aov: 340, adoption: 20, lift: 30 },
-      fashion:     { visitors: 2500000, conv: 2.5, aov: 130, adoption: 14, lift: 28 }
+      home:        { visitors: 1200000, conv: 1.5, aov: 420, adoption: 22, lift: 38, margin: 48, takeRate: 2.5 },
+      sports:      { visitors: 1500000, conv: 2.2, aov: 180, adoption: 16, lift: 35, margin: 42, takeRate: 2.5 },
+      electronics: { visitors: 2000000, conv: 1.8, aov: 340, adoption: 20, lift: 30, margin: 26, takeRate: 2.2 },
+      fashion:     { visitors: 2500000, conv: 2.5, aov: 130, adoption: 14, lift: 28, margin: 55, takeRate: 2.5 }
     };
 
     function formatEUR(val) {
@@ -645,6 +694,8 @@
       document.getElementById('input-aov').value = p.aov;
       document.getElementById('input-adoption').value = p.adoption;
       document.getElementById('input-aov-lift').value = p.lift;
+      document.getElementById('input-take-rate').value = p.takeRate;
+      document.getElementById('input-margin').value = p.margin;
 
       document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('preset-active'));
       const activeBtn = document.getElementById('preset-' + key);
@@ -950,12 +1001,16 @@
       const baseAOV = parseFloat(document.getElementById('input-aov').value);
       const bnplAdoption = parseFloat(document.getElementById('input-adoption').value) / 100;
       const aovLiftPct = parseFloat(document.getElementById('input-aov-lift').value) / 100;
+      const takeRate = parseFloat(document.getElementById('input-take-rate').value) / 100;
+      const grossMargin = parseFloat(document.getElementById('input-margin').value) / 100;
 
       document.getElementById('val-visitors').innerText = visitors.toLocaleString('es-ES');
       document.getElementById('val-conversion').innerText = (convRate * 100).toFixed(2) + '%';
       document.getElementById('val-aov').innerText = baseAOV + ' €';
       document.getElementById('val-adoption').innerText = (bnplAdoption * 100).toFixed(1) + '%';
       document.getElementById('val-aov-lift').innerText = '+' + (aovLiftPct * 100).toFixed(1) + '%';
+      document.getElementById('val-take-rate').innerText = (takeRate * 100).toFixed(1) + '%';
+      document.getElementById('val-margin').innerText = Math.round(grossMargin * 100) + '%';
 
       const monthlyOrders = visitors * convRate;
       const annualOrders = monthlyOrders * 12;
@@ -967,20 +1022,51 @@
       const bnplAOV = baseAOV * (1 + aovLiftPct);
       currentBasketEUR = bnplAOV;
 
-      const projectedAnnualGMV = (standardOrdersAnnual * baseAOV) + (bnplOrdersAnnual * bnplAOV);
+      const bnplGMV = bnplOrdersAnnual * bnplAOV;
+      const projectedAnnualGMV = (standardOrdersAnnual * baseAOV) + bnplGMV;
       const netAnnualLift = projectedAnnualGMV - baseAnnualGMV;
       const liftPercentage = (netAnnualLift / baseAnnualGMV) * 100;
+
+      // Net-of-fee CFO economics
+      const almaFeeCost = bnplGMV * takeRate;
+      const netGMVAfterFee = netAnnualLift - almaFeeCost;
+      const netLiftAfterFeePct = (netGMVAfterFee / baseAnnualGMV) * 100;
+      const grossProfitLift = netAnnualLift * grossMargin;
+      const netProfitAfterFee = grossProfitLift - almaFeeCost;
+      const paybackMultiple = almaFeeCost > 0 ? (grossProfitLift / almaFeeCost) : 0;
 
       document.getElementById('metric-base-gmv').innerText = formatEUR(baseAnnualGMV);
       document.getElementById('metric-proj-gmv').innerText = formatEUR(projectedAnnualGMV);
       document.getElementById('metric-net-lift').innerText = '+' + formatEUR(netAnnualLift);
-      document.getElementById('metric-lift-pct').innerText = '+' + liftPercentage.toFixed(2) + '% overall growth';
+      document.getElementById('metric-lift-pct').innerText = '+' + liftPercentage.toFixed(2) + '% gross growth';
+
+      document.getElementById('metric-alma-fee').innerText = '-' + formatEUR(almaFeeCost);
+      document.getElementById('metric-bnpl-gmv').innerText = `on ${formatEUR(bnplGMV)} financed GMV`;
+      document.getElementById('metric-net-after-fee').innerText = (netGMVAfterFee >= 0 ? '+' : '') + formatEUR(netGMVAfterFee);
+      document.getElementById('metric-net-after-fee-pct').innerText = `${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}% net of Alma take rate`;
+
+      const profitEl = document.getElementById('metric-net-profit');
+      const multEl = document.getElementById('metric-payback-mult');
+      const paybackCard = document.getElementById('payback-card');
+
+      profitEl.innerText = (netProfitAfterFee >= 0 ? '+' : '') + formatEUR(netProfitAfterFee);
+      multEl.innerText = `${paybackMultiple.toFixed(1)}x gross margin return on fee`;
+
+      if (paybackMultiple >= 1.0) {
+        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1';
+        multEl.className = 'text-[10px] text-emerald-300 font-mono font-semibold mt-1';
+        paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-emerald-500/40 shadow-sm';
+      } else {
+        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-rose-400 mt-1';
+        multEl.className = 'text-[10px] text-amber-300 font-mono font-semibold mt-1';
+        paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-rose-500/40 shadow-sm';
+      }
 
       document.getElementById('summary-headline').innerHTML =
-        `Integrating Alma generates an estimated <span class="text-alma-mint font-mono">${formatEUR(netAnnualLift)}</span> in Net New Annual GMV (+${liftPercentage.toFixed(1)}% Revenue Growth).`;
+        `Net of Alma’s ${(takeRate * 100).toFixed(1)}% fee, this merchant captures <span class="text-alma-mint font-mono">${netGMVAfterFee >= 0 ? '+' : ''}${formatEUR(netGMVAfterFee)}</span> in Net Annual GMV (${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}%).`;
 
       document.getElementById('summary-subtext').innerText =
-        `By offering 2x/3x/4x/10x/12x flexible payment installments at checkout, this merchant captures higher basket sizes (+${(aovLiftPct * 100).toFixed(1)}% BNPL AOV uplift) across ${Math.round(bnplOrdersAnnual).toLocaleString('es-ES')} annual orders without credit risk or balance sheet exposure.`;
+        `Gross lift of ${formatEUR(netAnnualLift)} (+${liftPercentage.toFixed(1)}%) minus ${formatEUR(almaFeeCost)} estimated Alma fee across ${Math.round(bnplOrdersAnnual).toLocaleString('es-ES')} financed orders. At ${Math.round(grossMargin * 100)}% gross margin, incremental profit pays back the Alma fee ${paybackMultiple.toFixed(1)}x (${netProfitAfterFee >= 0 ? '+' : ''}${formatEUR(netProfitAfterFee)} net profit impact).`;
 
       renderWidgetPreview();
       updateCharts(baseAnnualGMV, projectedAnnualGMV, netAnnualLift);
@@ -1085,7 +1171,7 @@
 
     window.onload = function() {
       initCharts();
-      ['input-visitors', 'input-conversion', 'input-aov', 'input-adoption', 'input-aov-lift'].forEach(id => {
+      ['input-visitors', 'input-conversion', 'input-aov', 'input-adoption', 'input-aov-lift', 'input-take-rate', 'input-margin'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('preset-active'));
           calculateImpact();
