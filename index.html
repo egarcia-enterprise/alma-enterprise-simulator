@@ -1,40 +1,44 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alma Enterprise Merchant Simulator | Value Engineering PoC</title>
 
-  <!-- Tailwind CSS & Google Fonts -->
+  <!-- Tailwind CSS & Google Fonts (Alma Editorial Serif + Clean Sans + Mono) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
             sans: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
             alma: {
-              bg: '#0B0F19',
-              card: '#111827',
-              border: '#1F2937',
-              accent: '#6366F1',
-              accentHover: '#4F46E5',
+              cream: '#FFF7F4',
+              peach: '#FDE2DA',
+              peachSoft: '#FFF0EB',
+              border: '#EADED8',
               brand: '#FA5022',
-              brandDark: '#E03E14',
-              mint: '#10B981',
-              coral: '#F43F5E',
-              amber: '#F59E0B'
+              brandDark: '#D83E14',
+              ink: '#1A1A2E',
+              slate: '#4A4A5E',
+              muted: '#7A7A8E',
+              emerald: '#117A3E',
+              emeraldBg: '#E8F8EE',
+              steel: '#2C4969',
+              steelBg: '#EBF5FB',
+              coralErr: '#A93226'
             }
           }
         }
@@ -43,29 +47,31 @@
   </script>
   <style>
     body {
-      background-color: #0B0F19;
-      color: #F3F4F6;
+      background-color: #FFF7F4;
+      color: #1A1A2E;
+    }
+    .alma-card {
+      background: #FFFFFF;
+      border: 1px solid #EADED8;
+      box-shadow: 0 2px 10px -2px rgba(26, 26, 46, 0.05);
+    }
+    .glow-brand {
+      box-shadow: 0 8px 20px -6px rgba(250, 80, 34, 0.45);
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-track {
-      background: #111827;
+      background: #FFF7F4;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #374151;
+      background: #D9CAC3;
       border-radius: 3px;
-    }
-    .glow-indigo {
-      box-shadow: 0 0 25px -4px rgba(99, 102, 241, 0.3);
-    }
-    .glow-brand {
-      box-shadow: 0 8px 24px -6px rgba(250, 80, 34, 0.45);
     }
     .modal-backdrop {
       backdrop-filter: blur(6px);
-      background-color: rgba(11, 15, 25, 0.78);
+      background-color: rgba(26, 26, 46, 0.55);
     }
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(12px) scale(0.98); }
@@ -75,9 +81,10 @@
       animation: modalPop 0.2s ease-out forwards;
     }
     .preset-active {
-      background-color: rgba(250, 80, 34, 0.16) !important;
+      background-color: #FA5022 !important;
       border-color: #FA5022 !important;
       color: #FFFFFF !important;
+      box-shadow: 0 4px 12px -4px rgba(250, 80, 34, 0.55);
     }
     .tab-active {
       background-color: #FA5022;
@@ -90,32 +97,32 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-alma-accent selection:text-white custom-scrollbar">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-alma-peach selection:text-alma-ink custom-scrollbar">
 
   <!-- EXECUTIVE HEADER -->
-  <header class="border-b border-alma-border bg-alma-bg/95 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <header class="border-b border-alma-border bg-white/95 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-alma-brand via-orange-500 to-amber-500 flex items-center justify-center font-extrabold text-white text-xl shadow-lg glow-brand">
+        <div class="h-10 w-10 rounded-xl bg-alma-brand flex items-center justify-center font-extrabold text-white text-xl glow-brand tracking-tight">
           a.
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Alma Enterprise Merchant Simulator</h1>
-            <span class="text-xs bg-alma-brand/15 text-orange-300 font-mono font-medium px-2.5 py-0.5 rounded-full border border-alma-brand/40">CFO + In-Page UX PoC</span>
+            <h1 class="text-base sm:text-lg font-serif font-bold text-alma-ink tracking-tight">Alma Enterprise Merchant Simulator</h1>
+            <span class="text-[11px] bg-alma-peach text-alma-brandDark font-semibold px-2.5 py-0.5 rounded-full">CFO + In-Page UX</span>
           </div>
-          <p class="text-xs text-slate-400">
-            Interactive Conversion, AOV Uplift &amp; Zero-Redirect Checkout Model | Spain Large Accounts
+          <p class="text-xs text-alma-muted">
+            Interactive Conversion, AOV Uplift &amp; Zero-Redirect Checkout Model · Spain Large Accounts
           </p>
         </div>
       </div>
 
       <!-- CANDIDATE FOOTPRINT BADGE -->
-      <div class="flex items-center gap-3 text-xs bg-slate-900/90 px-3.5 py-2 rounded-xl border border-slate-800">
-        <div class="text-slate-400">Candidate: <strong class="text-white font-medium">Enrique García-Collado</strong></div>
-        <span class="text-slate-700">|</span>
-        <div class="text-alma-mint font-mono font-medium flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-full bg-alma-mint animate-pulse"></span>
+      <div class="flex items-center gap-3 text-xs bg-alma-cream px-3.5 py-2 rounded-xl border border-alma-border">
+        <div class="text-alma-slate">Prepared by <strong class="text-alma-ink font-semibold">Enrique García-Collado</strong></div>
+        <span class="text-alma-border">|</span>
+        <div class="text-alma-emerald font-mono font-semibold flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-alma-emerald animate-pulse"></span>
           Live Pitch Asset
         </div>
       </div>
@@ -123,81 +130,83 @@
   </header>
 
   <!-- MAIN SIMULATOR CONTENT -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-5">
 
     <!-- EXECUTIVE C-LEVEL FINANCIAL IMPACT CALLOUT -->
-    <div class="bg-gradient-to-r from-alma-card via-slate-900 to-alma-card p-6 rounded-2xl border border-alma-border shadow-xl space-y-3 relative overflow-hidden">
-      <div class="absolute right-0 top-0 w-96 h-96 bg-alma-brand/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="alma-card bg-gradient-to-r from-alma-peachSoft via-white to-alma-cream p-6 rounded-2xl border-l-4 border-l-alma-brand space-y-3 relative overflow-hidden">
       <div class="flex items-center justify-between gap-3 flex-wrap">
-        <div class="flex items-center gap-2 text-xs font-mono text-orange-300 bg-alma-brand/10 px-3 py-1 rounded-full border border-alma-brand/30">
-          <span>⚡ C-Level Executive Pitch Briefing</span>
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-alma-brandDark bg-alma-peach px-3 py-1 rounded-full">
+          <span>C-Level Executive Pitch Briefing</span>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openInPageModal()" class="text-xs bg-alma-brand hover:bg-alma-brandDark text-white px-3.5 py-1.5 rounded-lg font-semibold transition-all shadow-sm flex items-center gap-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openInPageModal()" class="text-xs bg-alma-brand hover:bg-alma-brandDark text-white px-4 py-1.5 rounded-lg font-semibold transition-all shadow-sm flex items-center gap-1.5">
             <span>Probar In-Page Checkout</span>
             <span>→</span>
           </button>
-          <button onclick="copyExecutiveSummary()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 font-medium transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-alma-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          <button onclick="copyExecutiveSummary()" class="text-xs bg-white hover:bg-alma-peachSoft text-alma-ink px-3 py-1.5 rounded-lg border border-alma-border font-medium transition-all flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-alma-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
             <span id="copy-btn-text">Copy Pitch Text</span>
           </button>
         </div>
       </div>
 
-      <h2 id="summary-headline" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
-        Integrating Alma generates an estimated <span class="text-alma-mint font-mono">€4,435,200</span> in Net New Annual GMV (+6.2% Revenue Growth).
+      <h2 id="summary-headline" class="text-xl sm:text-2xl font-serif font-bold text-alma-ink tracking-tight leading-snug">
+        Loading merchant simulation…
       </h2>
-      <p id="summary-subtext" class="text-xs sm:text-sm text-slate-300 max-w-5xl leading-relaxed">
-        By offering 2x/3x/4x/10x/12x flexible payment installments at checkout, this merchant captures higher basket sizes (+35.0% BNPL AOV uplift) across 63,360 annual orders without credit risk or balance sheet exposure.
+      <p id="summary-subtext" class="text-xs sm:text-sm text-alma-slate max-w-5xl leading-relaxed">
+        Adjust the sliders or select a preset account below to model net-of-fee profit impact.
       </p>
     </div>
 
-    <!-- RETAIL VERTICAL PRESETS (GENERIC BENCHMARKS) -->
-    <div class="bg-alma-card/90 p-3.5 rounded-xl border border-alma-border flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-      <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-2 shrink-0">
+    <!-- BUSINESS CASE & ROLE-PLAY PRESETS -->
+    <div class="alma-card p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-alma-brandDark flex items-center gap-2 shrink-0">
         <span class="h-2 w-2 rounded-full bg-alma-brand"></span>
-        Spanish Retail Benchmarks:
+        Account &amp; Benchmark Presets:
       </div>
       <div class="flex flex-wrap gap-2">
-        <button id="preset-home" onclick="applyPreset('home')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500 transition-all font-medium">
+        <button id="preset-maxcolchon" onclick="applyPreset('maxcolchon')" class="preset-btn preset-active text-xs px-3 py-1.5 rounded-lg border border-alma-border bg-white text-alma-ink hover:border-alma-brand transition-all font-semibold">
+          Maxcolchon <span class="font-mono text-[10px] opacity-80">(Role-Play · €650 AOV)</span>
+        </button>
+        <button id="preset-create" onclick="applyPreset('create')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-alma-border bg-white text-alma-ink hover:border-alma-brand transition-all font-semibold">
+          Create Store <span class="font-mono text-[10px] opacity-80">(Ex. 2 · €290 AOV)</span>
+        </button>
+        <button id="preset-home" onclick="applyPreset('home')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all font-medium">
           Home &amp; Furniture <span class="font-mono text-[10px] opacity-75">(€420 AOV)</span>
         </button>
-        <button id="preset-sports" onclick="applyPreset('sports')" class="preset-btn preset-active text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500 transition-all font-medium">
+        <button id="preset-sports" onclick="applyPreset('sports')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all font-medium">
           Sports &amp; Outdoor <span class="font-mono text-[10px] opacity-75">(€180 AOV)</span>
         </button>
-        <button id="preset-electronics" onclick="applyPreset('electronics')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500 transition-all font-medium">
-          Consumer Electronics <span class="font-mono text-[10px] opacity-75">(€340 AOV)</span>
-        </button>
-        <button id="preset-fashion" onclick="applyPreset('fashion')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500 transition-all font-medium">
-          Fashion Omnichannel <span class="font-mono text-[10px] opacity-75">(€130 AOV)</span>
+        <button id="preset-electronics" onclick="applyPreset('electronics')" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all font-medium">
+          Electronics <span class="font-mono text-[10px] opacity-75">(€340 AOV)</span>
         </button>
       </div>
     </div>
 
     <!-- MAIN INTERACTIVE WORKSPACE (2 COLUMNS) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
       <!-- LEFT COLUMN: INPUT CONTROLS & CHECKOUT PREVIEW (5 COLS) -->
-      <div class="lg:col-span-5 space-y-6">
+      <div class="lg:col-span-5 space-y-5">
 
         <!-- PARAMETERS CONTROL CARD -->
-        <div class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-5 shadow-lg">
-          <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
-            <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-              <span class="h-2.5 w-2.5 rounded-full bg-alma-accent"></span>
+        <div class="alma-card p-5 rounded-xl space-y-4">
+          <div class="border-b border-alma-border pb-3 flex justify-between items-center">
+            <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-alma-brand"></span>
               Merchant Baseline Parameters
             </h3>
-            <button onclick="resetDefaults()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">Reset Defaults</button>
+            <button onclick="resetDefaults()" class="text-[11px] text-alma-brandDark hover:text-alma-brand font-medium underline">Reset to Maxcolchon</button>
           </div>
 
           <!-- INPUT 1: MONTHLY VISITORS -->
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             <div class="flex justify-between text-xs">
-              <label class="text-slate-300 font-medium">Monthly E-Commerce Visitors</label>
-              <span id="val-visitors" class="font-mono text-alma-accent font-bold">1,500,000</span>
+              <label class="text-alma-slate font-medium">Monthly E-Commerce Visitors</label>
+              <span id="val-visitors" class="font-mono text-alma-ink font-bold">650.000</span>
             </div>
-            <input type="range" id="input-visitors" min="100000" max="10000000" step="100000" value="1500000" class="w-full accent-alma-accent cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+            <input type="range" id="input-visitors" min="100000" max="10000000" step="50000" value="650000" class="w-full accent-[#FA5022] cursor-pointer">
+            <div class="flex justify-between text-[10px] text-alma-muted font-mono">
               <span>100K</span>
               <span>5M</span>
               <span>10M</span>
@@ -205,61 +214,61 @@
           </div>
 
           <!-- INPUT 2: CHECKOUT CONVERSION RATE % -->
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             <div class="flex justify-between text-xs">
-              <label class="text-slate-300 font-medium">Baseline Conversion Rate (%)</label>
-              <span id="val-conversion" class="font-mono text-alma-accent font-bold">2.20%</span>
+              <label class="text-alma-slate font-medium">Baseline Conversion Rate (%)</label>
+              <span id="val-conversion" class="font-mono text-alma-ink font-bold">1.40%</span>
             </div>
-            <input type="range" id="input-conversion" min="0.5" max="5.0" step="0.1" value="2.2" class="w-full accent-alma-accent cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+            <input type="range" id="input-conversion" min="0.5" max="5.0" step="0.1" value="1.4" class="w-full accent-[#FA5022] cursor-pointer">
+            <div class="flex justify-between text-[10px] text-alma-muted font-mono">
               <span>0.5%</span>
               <span>2.5%</span>
               <span>5.0%</span>
             </div>
           </div>
 
-          <!-- INPUT 3: AVERAGE ORDER VALUE -->
-          <div class="space-y-2">
+          <!-- INPUT 3: AVERAGE ORDER VALUE (UP TO €1,500 FOR MATTRESSES/FURNITURE) -->
+          <div class="space-y-1.5">
             <div class="flex justify-between text-xs">
-              <label class="text-slate-300 font-medium">Average Order Value (AOV €)</label>
-              <span id="val-aov" class="font-mono text-alma-accent font-bold">180 €</span>
+              <label class="text-alma-slate font-medium">Average Order Value (AOV €)</label>
+              <span id="val-aov" class="font-mono text-alma-ink font-bold">650 €</span>
             </div>
-            <input type="range" id="input-aov" min="30" max="600" step="10" value="180" class="w-full accent-alma-accent cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-              <span>30 €</span>
-              <span>300 €</span>
-              <span>600 €</span>
+            <input type="range" id="input-aov" min="50" max="1500" step="10" value="650" class="w-full accent-[#FA5022] cursor-pointer">
+            <div class="flex justify-between text-[10px] text-alma-muted font-mono">
+              <span>50 €</span>
+              <span>750 €</span>
+              <span>1.500 €</span>
             </div>
           </div>
 
           <!-- DIVIDER FOR ALMA PROJECTION ASSUMPTIONS -->
-          <div class="pt-3 border-t border-slate-800 space-y-4">
-            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <div class="pt-3 border-t border-alma-border space-y-3.5">
+            <h4 class="text-[11px] font-bold text-alma-brandDark uppercase tracking-wider">
               Alma Impact Assumptions
             </h4>
 
             <!-- INPUT 4: ALMA ADOPTION RATE -->
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <label class="text-slate-300 font-medium">Alma BNPL Share of Checkout (%)</label>
-                <span id="val-adoption" class="font-mono text-purple-400 font-bold">16.0%</span>
+                <label class="text-alma-slate font-medium">Alma BNPL Share of Checkout (%)</label>
+                <span id="val-adoption" class="font-mono text-alma-brandDark font-bold">25.0%</span>
               </div>
-              <input type="range" id="input-adoption" min="5" max="40" step="1" value="16" class="w-full accent-purple-500 cursor-pointer">
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+              <input type="range" id="input-adoption" min="5" max="45" step="1" value="25" class="w-full accent-[#FA5022] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-alma-muted font-mono">
                 <span>5%</span>
-                <span>20%</span>
-                <span>40%</span>
+                <span>25%</span>
+                <span>45%</span>
               </div>
             </div>
 
             <!-- INPUT 5: AOV LIFT % -->
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <label class="text-slate-300 font-medium">Projected AOV Uplift on Alma Orders (%)</label>
-                <span id="val-aov-lift" class="font-mono text-purple-400 font-bold">+35.0%</span>
+                <label class="text-alma-slate font-medium">Projected AOV Uplift on Alma Orders (%)</label>
+                <span id="val-aov-lift" class="font-mono text-alma-brandDark font-bold">+35.0%</span>
               </div>
-              <input type="range" id="input-aov-lift" min="10" max="80" step="1" value="35" class="w-full accent-purple-500 cursor-pointer">
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+              <input type="range" id="input-aov-lift" min="10" max="80" step="1" value="35" class="w-full accent-[#FA5022] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-alma-muted font-mono">
                 <span>+10%</span>
                 <span>+35%</span>
                 <span>+80%</span>
@@ -267,27 +276,27 @@
             </div>
 
             <!-- INPUT 6: ALMA MERCHANT TAKE RATE % -->
-            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            <div class="space-y-1.5 pt-2 border-t border-alma-border">
               <div class="flex justify-between text-xs">
-                <label class="text-slate-300 font-medium">Alma Merchant Take Rate (%)</label>
-                <span id="val-take-rate" class="font-mono text-orange-400 font-bold">2.5%</span>
+                <label class="text-alma-slate font-medium">Alma Merchant Take Rate (%)</label>
+                <span id="val-take-rate" class="font-mono text-alma-brandDark font-bold">2.8%</span>
               </div>
-              <input type="range" id="input-take-rate" min="1.0" max="4.5" step="0.1" value="2.5" class="w-full accent-orange-500 cursor-pointer">
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+              <input type="range" id="input-take-rate" min="1.0" max="4.5" step="0.1" value="2.8" class="w-full accent-[#FA5022] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-alma-muted font-mono">
                 <span>1.0%</span>
-                <span>2.5%</span>
+                <span>2.8%</span>
                 <span>4.5%</span>
               </div>
             </div>
 
             <!-- INPUT 7: MERCHANT GROSS MARGIN % -->
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <label class="text-slate-300 font-medium">Merchant Gross Margin (%)</label>
-                <span id="val-margin" class="font-mono text-alma-mint font-bold">42%</span>
+                <label class="text-alma-slate font-medium">Merchant Gross Margin (%)</label>
+                <span id="val-margin" class="font-mono text-alma-emerald font-bold">48%</span>
               </div>
-              <input type="range" id="input-margin" min="20" max="70" step="1" value="42" class="w-full accent-emerald-500 cursor-pointer">
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+              <input type="range" id="input-margin" min="20" max="70" step="1" value="48" class="w-full accent-[#117A3E] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-alma-muted font-mono">
                 <span>20%</span>
                 <span>45%</span>
                 <span>70%</span>
@@ -296,23 +305,23 @@
           </div>
         </div>
 
-        <!-- UPGRADED LIVE ALMA PRODUCT PAGE WIDGET + SDK TAB -->
-        <div class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-4 shadow-lg">
-          <div class="border-b border-slate-800 pb-3 flex flex-col gap-2.5">
+        <!-- LIVE ALMA PRODUCT PAGE WIDGET + SDK TAB -->
+        <div class="alma-card p-5 rounded-xl space-y-4">
+          <div class="border-b border-alma-border pb-3 flex flex-col gap-2.5">
             <div class="flex justify-between items-center gap-2">
-              <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+              <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full bg-alma-brand"></span>
                 Product Page Widget &amp; SDK
               </h3>
-              <span class="text-[10px] font-mono text-alma-mint bg-alma-mint/10 px-2 py-0.5 rounded border border-alma-mint/30">Synced to CFO Sliders</span>
+              <span class="text-[10px] font-mono text-alma-emerald bg-alma-emeraldBg px-2 py-0.5 rounded-full font-semibold">Synced to Sliders</span>
             </div>
 
             <!-- TOGGLE TABS -->
-            <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px] font-semibold">
+            <div class="grid grid-cols-2 gap-1 bg-alma-cream p-1 rounded-lg border border-alma-border text-[11px] font-semibold">
               <button id="tab-btn-ux" onclick="switchWidgetTab('ux')" class="tab-active py-1.5 px-2 rounded-md transition-all">
                 UX Preview (In-Page)
               </button>
-              <button id="tab-btn-sdk" onclick="switchWidgetTab('sdk')" class="text-slate-400 hover:text-white py-1.5 px-2 rounded-md transition-all font-mono">
+              <button id="tab-btn-sdk" onclick="switchWidgetTab('sdk')" class="text-alma-slate hover:text-alma-ink py-1.5 px-2 rounded-md transition-all font-mono">
                 SDK @alma/widgets@4.x
               </button>
             </div>
@@ -320,53 +329,53 @@
 
           <!-- TAB 1: AUTHENTIC LIGHT-CARD UX PREVIEW -->
           <div id="tab-panel-ux" class="space-y-3">
-            <div class="bg-white text-slate-900 rounded-xl p-4 shadow-md border border-slate-200 space-y-3">
+            <div class="bg-alma-cream/60 text-alma-ink rounded-xl p-4 border border-alma-border space-y-3">
               <!-- Basket & Alma Badge Header -->
-              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div class="flex items-center justify-between border-b border-alma-border pb-2.5">
                 <div class="flex items-center gap-2">
                   <div class="h-6 w-6 rounded-md bg-alma-brand text-white font-extrabold text-xs flex items-center justify-center">a.</div>
-                  <span class="text-xs font-bold text-slate-900 tracking-tight">Paga con <span class="text-alma-brand">Alma</span></span>
+                  <span class="text-xs font-bold text-alma-ink tracking-tight">Paga con <span class="text-alma-brand">Alma</span></span>
                 </div>
                 <div class="text-right">
-                  <div class="text-[10px] text-slate-500">Cesta con uplift</div>
-                  <div id="widget-basket" class="text-sm font-extrabold font-mono text-slate-900">243,00 €</div>
+                  <div class="text-[10px] text-alma-muted">Cesta con uplift</div>
+                  <div id="widget-basket" class="text-sm font-extrabold font-mono text-alma-ink">877,50 €</div>
                 </div>
               </div>
 
               <!-- Clickable Installment Pills -->
               <div class="flex items-center justify-between gap-1.5" role="group" aria-label="Installment plan selector">
-                <button onclick="selectPlan(2)" id="pill-2" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:border-alma-brand transition-all">2x</button>
-                <button onclick="selectPlan(3)" id="pill-3" class="plan-pill plan-pill-active flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 transition-all">3x</button>
-                <button onclick="selectPlan(4)" id="pill-4" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:border-alma-brand transition-all">4x</button>
-                <button onclick="selectPlan(10)" id="pill-10" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:border-alma-brand transition-all">10x</button>
-                <button onclick="selectPlan(12)" id="pill-12" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:border-alma-brand transition-all">12x</button>
+                <button onclick="selectPlan(2)" id="pill-2" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all">2x</button>
+                <button onclick="selectPlan(3)" id="pill-3" class="plan-pill plan-pill-active flex-1 py-1.5 rounded-lg text-xs font-bold border border-alma-border transition-all">3x</button>
+                <button onclick="selectPlan(4)" id="pill-4" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all">4x</button>
+                <button onclick="selectPlan(10)" id="pill-10" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all">10x</button>
+                <button onclick="selectPlan(12)" id="pill-12" class="plan-pill flex-1 py-1.5 rounded-lg text-xs font-bold border border-alma-border bg-white text-alma-slate hover:border-alma-brand transition-all">12x</button>
               </div>
 
               <!-- Fee Mode Toggle -->
-              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-[10px]">
-                <button id="fee-merchant" onclick="setFeeMode('merchant')" class="flex-1 py-1 px-2 rounded-md bg-slate-900 text-white font-semibold transition-all">
+              <div class="flex items-center justify-between bg-white border border-alma-border rounded-lg p-1 text-[10px]">
+                <button id="fee-merchant" onclick="setFeeMode('merchant')" class="flex-1 py-1.5 px-2 rounded-md bg-alma-brand text-white font-semibold transition-all">
                   0% TAE (comercio asume fee)
                 </button>
-                <button id="fee-shared" onclick="setFeeMode('shared')" class="flex-1 py-1 px-2 rounded-md text-slate-600 font-semibold hover:text-slate-900 transition-all">
+                <button id="fee-shared" onclick="setFeeMode('shared')" class="flex-1 py-1.5 px-2 rounded-md text-alma-slate font-semibold hover:text-alma-ink transition-all">
                   Fee compartido
                 </button>
               </div>
 
-              <!-- Eligibility Warning (if basket < 150€ for 10x/12x) -->
+              <!-- Eligibility Warning -->
               <div id="plan-eligibility-note" class="hidden text-[10px] bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-2.5 py-1.5">
                 Los planes <strong>10x / 12x</strong> requieren típicamente cesta ≥ <strong>150 €</strong>. Sube el AOV para activarlos.
               </div>
 
               <!-- Live Schedule Breakdown -->
-              <div class="bg-orange-50/70 border border-orange-200/80 rounded-lg p-3 space-y-2">
+              <div class="bg-white border border-alma-peach rounded-lg p-3 space-y-2">
                 <div class="flex items-baseline justify-between gap-2">
-                  <div id="widget-summary-line" class="text-xs font-bold text-slate-900">
-                    3 plazos de <span class="text-alma-brand font-mono">81,00 €</span>
+                  <div id="widget-summary-line" class="text-xs font-bold text-alma-ink">
+                    3 plazos de <span class="text-alma-brand font-mono">292,50 €</span>
                   </div>
-                  <span id="widget-tae-badge" class="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">0% TAE</span>
+                  <span id="widget-tae-badge" class="text-[10px] font-mono font-bold bg-alma-emeraldBg text-alma-emerald px-1.5 py-0.5 rounded">0% TAE</span>
                 </div>
-                <div id="widget-schedule-list" class="space-y-1 text-[11px] text-slate-700 font-mono"></div>
-                <div id="widget-fee-note" class="text-[10px] text-slate-500 pt-1 border-t border-orange-200/60"></div>
+                <div id="widget-schedule-list" class="space-y-1 text-[11px] text-alma-slate font-mono"></div>
+                <div id="widget-fee-note" class="text-[10px] text-alma-muted pt-1.5 border-t border-alma-border"></div>
               </div>
 
               <!-- Zero-Redirect In-Page CTA -->
@@ -375,8 +384,8 @@
                 <span>→</span>
               </button>
 
-              <div class="text-[10px] text-slate-500 text-center flex items-center justify-center gap-1.5">
-                <span class="text-emerald-600 font-bold">✓</span>
+              <div class="text-[10px] text-alma-muted text-center flex items-center justify-center gap-1.5">
+                <span class="text-alma-emerald font-bold">✓</span>
                 Sin salir de la tienda · Cobro garantizado al comercio en 7 días
               </div>
             </div>
@@ -385,37 +394,35 @@
           <!-- TAB 2: OFFICIAL @alma/widgets@4.x SDK SNIPPET & OPTIONAL SANDBOX LOADER -->
           <div id="tab-panel-sdk" class="hidden space-y-3">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-400">Official CDN snippet synced to <span id="sdk-amount-badge" class="font-mono text-orange-300 font-bold">24300</span> cents</span>
-              <button onclick="copySdkSnippet()" id="sdk-copy-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded border border-slate-700 font-mono text-[10px] transition-all">
+              <span class="text-alma-slate">Official CDN snippet synced to <span id="sdk-amount-badge" class="font-mono text-alma-brandDark font-bold">87750</span> cents</span>
+              <button onclick="copySdkSnippet()" id="sdk-copy-btn" class="bg-alma-peachSoft hover:bg-alma-peach text-alma-brandDark px-2.5 py-1 rounded border border-alma-peach font-mono text-[10px] font-semibold transition-all">
                 Copy Snippet
               </button>
             </div>
 
-            <pre id="sdk-code-block" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-[10px] leading-relaxed font-mono text-emerald-300 overflow-x-auto custom-scrollbar"></pre>
+            <pre id="sdk-code-block" class="bg-alma-cream border border-alma-border rounded-lg p-3 text-[10px] leading-relaxed font-mono text-alma-ink overflow-x-auto custom-scrollbar"></pre>
 
             <!-- OPTIONAL REAL MERCHANT ID CONNECTOR -->
-            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2.5">
+            <div class="bg-alma-cream/60 border border-alma-border rounded-lg p-3 space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-white">Conectar Merchant ID real (Test / Live)</span>
-                <span class="text-[9px] font-mono text-slate-500 uppercase">Optional</span>
+                <span class="text-[11px] font-bold text-alma-ink">Conectar Merchant ID real (Test / Live)</span>
+                <span class="text-[9px] font-mono text-alma-muted uppercase">Optional</span>
               </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">
-                El SDK oficial consulta <code class="text-slate-300">api.getalma.eu</code>. Introduce tu <code class="text-slate-300">merchantId</code> si deseas montar el widget oficial en vivo en esta sesión.
+              <p class="text-[10px] text-alma-slate leading-relaxed">
+                El SDK oficial consulta <code class="text-alma-brandDark font-semibold">api.getalma.eu</code>. Introduce tu <code class="text-alma-brandDark font-semibold">merchantId</code> si deseas montar el widget oficial en vivo.
               </p>
               <div class="flex gap-2">
-                <input type="text" id="alma-merchant-id-input" placeholder="merchant_... o Test ID de Alma" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none focus:border-alma-brand">
-                <select id="alma-api-mode" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-mono text-white focus:outline-none focus:border-alma-brand">
+                <input type="text" id="alma-merchant-id-input" placeholder="merchant_... o Test ID de Alma" class="flex-1 bg-white border border-alma-border rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-alma-ink placeholder-alma-muted focus:outline-none focus:border-alma-brand">
+                <select id="alma-api-mode" class="bg-white border border-alma-border rounded-lg px-2 py-1.5 text-[11px] font-mono text-alma-ink focus:outline-none focus:border-alma-brand">
                   <option value="TEST">TEST</option>
                   <option value="LIVE">LIVE</option>
                 </select>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="mountLiveAlmaSdk()" class="flex-1 bg-slate-800 hover:bg-alma-brand text-white text-[11px] font-semibold py-1.5 px-3 rounded-lg border border-slate-700 hover:border-alma-brand transition-all">
-                  Cargar SDK oficial en vivo
-                </button>
-              </div>
-              <div id="live-sdk-status" class="text-[10px] font-mono text-slate-400 hidden"></div>
-              <div id="alma-live-sdk-container" class="bg-white rounded-lg p-2 hidden"></div>
+              <button onclick="mountLiveAlmaSdk()" class="w-full bg-alma-brand hover:bg-alma-brandDark text-white text-[11px] font-semibold py-1.5 px-3 rounded-lg transition-all">
+                Cargar SDK oficial en vivo
+              </button>
+              <div id="live-sdk-status" class="text-[10px] font-mono text-alma-slate hidden"></div>
+              <div id="alma-live-sdk-container" class="bg-white rounded-lg p-2 hidden border border-alma-border"></div>
             </div>
           </div>
         </div>
@@ -423,57 +430,57 @@
       </div>
 
       <!-- RIGHT COLUMN: FINANCIAL KPIS & DYNAMIC CHARTS (7 COLS) -->
-      <div class="lg:col-span-7 space-y-6">
+      <div class="lg:col-span-7 space-y-5">
 
         <!-- FINANCIAL KPI SUMMARY CARDS -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-          <div class="bg-alma-card p-4 rounded-xl border border-alma-border shadow-sm">
-            <div class="text-[11px] text-slate-400 font-medium">Baseline Annual GMV</div>
-            <div id="metric-base-gmv" class="text-lg sm:text-xl font-mono font-extrabold text-slate-200 mt-1">71.280.000 €</div>
-            <div class="text-[10px] text-slate-500 mt-1">Without Alma payment options</div>
+          <div class="alma-card p-4 rounded-xl border-t-4 border-t-alma-steel">
+            <div class="text-[11px] text-alma-muted font-medium">Baseline Annual GMV</div>
+            <div id="metric-base-gmv" class="text-lg sm:text-xl font-mono font-extrabold text-alma-ink mt-1">70.980.000 €</div>
+            <div class="text-[10px] text-alma-muted mt-1">Current online volume</div>
           </div>
 
-          <div class="bg-alma-card p-4 rounded-xl border border-alma-border shadow-sm">
-            <div class="text-[11px] text-slate-400 font-medium">Projected Annual GMV</div>
-            <div id="metric-proj-gmv" class="text-lg sm:text-xl font-mono font-extrabold text-white mt-1">75.715.200 €</div>
-            <div class="text-[10px] text-alma-mint font-medium mt-1">With Alma BNPL integration</div>
+          <div class="alma-card p-4 rounded-xl border-t-4 border-t-alma-brand">
+            <div class="text-[11px] text-alma-muted font-medium">Projected Annual GMV</div>
+            <div id="metric-proj-gmv" class="text-lg sm:text-xl font-mono font-extrabold text-alma-brand mt-1">77.190.750 €</div>
+            <div class="text-[10px] text-alma-emerald font-semibold mt-1">With Alma integration</div>
           </div>
 
-          <div class="bg-alma-card p-4 rounded-xl border border-alma-border shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[11px] text-slate-400 font-medium">Gross Incremental GMV Lift</div>
-            <div id="metric-net-lift" class="text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1">+4.435.200 €</div>
-            <div id="metric-lift-pct" class="text-[10px] text-alma-mint font-medium mt-1">+6.22% gross growth</div>
+          <div class="alma-card p-4 rounded-xl border-t-4 border-t-alma-emerald col-span-2 sm:col-span-1">
+            <div class="text-[11px] text-alma-muted font-medium">Gross Incremental GMV Lift</div>
+            <div id="metric-net-lift" class="text-lg sm:text-xl font-mono font-extrabold text-alma-emerald mt-1">+6.210.750 €</div>
+            <div id="metric-lift-pct" class="text-[10px] text-alma-emerald font-semibold mt-1">+8.75% gross growth</div>
           </div>
         </div>
 
         <!-- CFO NET-OF-FEE ECONOMICS STRIP -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div class="bg-slate-900/90 p-4 rounded-xl border border-orange-500/30 shadow-sm">
-            <div class="text-[11px] text-orange-300 font-medium">Estimated Alma Fee Cost</div>
-            <div id="metric-alma-fee" class="text-lg sm:text-xl font-mono font-extrabold text-orange-400 mt-1">-385.440 €</div>
-            <div id="metric-bnpl-gmv" class="text-[10px] text-slate-400 mt-1">on 15.417.600 € financed GMV</div>
+          <div class="bg-alma-peachSoft p-4 rounded-xl border border-alma-peach shadow-sm">
+            <div class="text-[11px] text-alma-brandDark font-semibold">Estimated Alma Fee Cost</div>
+            <div id="metric-alma-fee" class="text-lg sm:text-xl font-mono font-extrabold text-alma-brandDark mt-1">-670.761 €</div>
+            <div id="metric-bnpl-gmv" class="text-[10px] text-alma-slate mt-1">on financed GMV</div>
           </div>
 
-          <div class="bg-slate-900/90 p-4 rounded-xl border border-alma-border shadow-sm">
-            <div class="text-[11px] text-slate-300 font-medium">Net GMV Lift (After Fee)</div>
-            <div id="metric-net-after-fee" class="text-lg sm:text-xl font-mono font-extrabold text-white mt-1">+4.049.760 €</div>
-            <div id="metric-net-after-fee-pct" class="text-[10px] text-alma-mint font-medium mt-1">+5.68% net of Alma take rate</div>
+          <div class="alma-card p-4 rounded-xl">
+            <div class="text-[11px] text-alma-slate font-semibold">Net GMV Lift (After Fee)</div>
+            <div id="metric-net-after-fee" class="text-lg sm:text-xl font-mono font-extrabold text-alma-ink mt-1">+5.539.989 €</div>
+            <div id="metric-net-after-fee-pct" class="text-[10px] text-alma-emerald font-semibold mt-1">net of Alma take rate</div>
           </div>
 
-          <div id="payback-card" class="bg-slate-900/90 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
-            <div class="text-[11px] text-emerald-300 font-medium">CFO Profit &amp; Fee Payback</div>
-            <div id="metric-net-profit" class="text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1">+1.477.344 €</div>
-            <div id="metric-payback-mult" class="text-[10px] text-emerald-300 font-mono font-semibold mt-1">4.8x gross margin return on fee</div>
+          <div id="payback-card" class="bg-alma-emeraldBg p-4 rounded-xl border border-alma-emerald/40 shadow-sm">
+            <div class="text-[11px] text-alma-emerald font-bold">CFO Profit &amp; Fee Payback</div>
+            <div id="metric-net-profit" class="text-lg sm:text-xl font-mono font-extrabold text-alma-emerald mt-1">+2.310.399 €</div>
+            <div id="metric-payback-mult" class="text-[10px] text-alma-emerald font-mono font-bold mt-1">4.4x margin return on fee</div>
           </div>
         </div>
 
         <!-- CHART 1: BASELINE VS PROJECTED GMV BAR CHART -->
-        <div class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-4 shadow-lg">
-          <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
-            <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono">
+        <div class="alma-card p-5 rounded-xl space-y-4">
+          <div class="border-b border-alma-border pb-3 flex justify-between items-center">
+            <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider">
               1. Annual GMV Comparison (Baseline vs. Alma Integrated)
             </h3>
-            <span class="text-[11px] font-mono text-slate-400">Total Volume Impact</span>
+            <span class="text-[11px] font-mono text-alma-muted">Total Volume Impact</span>
           </div>
           <div class="h-60">
             <canvas id="revenueChart"></canvas>
@@ -481,133 +488,123 @@
         </div>
 
         <!-- CHART 2: 12-MONTH PIPELINE WITH S-CURVE & Q4 RETAIL SEASONALITY -->
-        <div class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-4 shadow-lg">
-          <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
+        <div class="alma-card p-5 rounded-xl space-y-4">
+          <div class="border-b border-alma-border pb-3 flex justify-between items-center flex-wrap gap-2">
             <div>
-              <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono">
+              <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider">
                 2. 12-Month Projected Growth Curve &amp; Seasonality
               </h3>
-              <p class="text-[10px] text-slate-400">Incorporates S-Curve Ramp-up (M1-M8) + Q4 Retail Black Friday Boost (M10-M12)</p>
+              <p class="text-[10px] text-alma-muted">S-Curve Ramp-up (M1–M8) + Q4 Black Friday / Christmas Boost (M10–M12)</p>
             </div>
-            <span class="text-[11px] font-mono text-alma-mint font-semibold">Enterprise Realistic Model</span>
+            <span class="text-[10px] font-mono text-alma-emerald bg-alma-emeraldBg px-2.5 py-0.5 rounded-full font-semibold">Enterprise Model</span>
           </div>
-          <div class="h-64">
+          <div class="h-60">
             <canvas id="pipelineChart"></canvas>
           </div>
         </div>
 
       </div>
-
     </div>
 
-    <!-- TECHNICAL INFRASTRUCTURE & CTO SLA BENCHMARKS -->
-    <div class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-4 shadow-lg">
-      <div class="border-b border-slate-800 pb-3 flex justify-between items-center flex-wrap gap-2">
-        <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-          CTO &amp; Engineering Technical Trust Benchmarks
+    <!-- 4-LAYER PARTNER & TECHNICAL INFRASTRUCTURE BENCHMARKS -->
+    <div class="alma-card p-5 rounded-xl space-y-4">
+      <div class="border-b border-alma-border pb-3 flex justify-between items-center flex-wrap gap-2">
+        <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider flex items-center gap-2">
+          <svg class="w-4 h-4 text-alma-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          4-Layer Ecosystem &amp; Technical Trust Benchmarks
         </h3>
-        <span class="text-[11px] font-mono text-emerald-400">Alma Enterprise Infrastructure Specs</span>
+        <span class="text-[11px] font-mono text-alma-emerald font-semibold">Native Connectors · Zero Redirect</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="p-3 bg-slate-950 rounded-lg border border-slate-800">
-          <div class="text-[10px] text-slate-400 font-mono uppercase">In-Page Checkout</div>
-          <div class="text-base font-bold font-mono text-alma-brand mt-1">Zero Redirect</div>
-          <div class="text-[9px] text-slate-500 mt-0.5">Stays on merchant domain</div>
+        <div class="p-3.5 bg-alma-brand text-white rounded-xl shadow-sm">
+          <div class="text-[10px] text-alma-peachSoft font-bold uppercase tracking-wider">1. PSPs</div>
+          <div class="text-sm font-bold mt-1">Adyen · Stripe · Redsys</div>
+          <div class="text-[10px] text-white/90 mt-0.5">Native connectors = fast go-live</div>
         </div>
 
-        <div class="p-3 bg-slate-950 rounded-lg border border-slate-800">
-          <div class="text-[10px] text-slate-400 font-mono uppercase">Platform Integrations</div>
-          <div class="text-base font-bold font-mono text-emerald-400 mt-1">Adyen · Stripe</div>
-          <div class="text-[9px] text-slate-500 mt-0.5">Shopify, PrestaShop &amp; API</div>
+        <div class="p-3.5 bg-alma-cream rounded-xl border border-alma-border">
+          <div class="text-[10px] text-alma-brandDark font-bold uppercase tracking-wider">2. CMS / E-Commerce</div>
+          <div class="text-sm font-bold text-alma-ink mt-1">Shopify · SFCC · Magento</div>
+          <div class="text-[10px] text-alma-muted mt-0.5">PrestaShop, VTEX &amp; API</div>
         </div>
 
-        <div class="p-3 bg-slate-950 rounded-lg border border-slate-800">
-          <div class="text-[10px] text-slate-400 font-mono uppercase">Merchant Payout</div>
-          <div class="text-base font-bold font-mono text-white mt-1">D+1 to D+7</div>
-          <div class="text-[9px] text-slate-500 mt-0.5">100% Guaranteed Payout</div>
+        <div class="p-3.5 bg-alma-cream rounded-xl border border-alma-border">
+          <div class="text-[10px] text-alma-emerald font-bold uppercase tracking-wider">3. Omnichannel POS</div>
+          <div class="text-sm font-bold text-alma-ink mt-1">Online + Store + Link</div>
+          <div class="text-[10px] text-alma-muted mt-0.5">Single EU integration (10 countries)</div>
         </div>
 
-        <div class="p-3 bg-slate-950 rounded-lg border border-slate-800">
-          <div class="text-[10px] text-slate-400 font-mono uppercase">Compliance &amp; Fraud</div>
-          <div class="text-base font-bold font-mono text-purple-400 mt-1">PSD2 / SCA</div>
-          <div class="text-[9px] text-slate-500 mt-0.5">Automated 3DS2 Engine</div>
+        <div class="p-3.5 bg-alma-emeraldBg rounded-xl border border-alma-emerald/30">
+          <div class="text-[10px] text-alma-emerald font-bold uppercase tracking-wider">Payout &amp; Risk</div>
+          <div class="text-sm font-bold text-alma-emerald mt-1">D+1 to D+7 · PSD2</div>
+          <div class="text-[10px] text-alma-slate mt-0.5">100% Guaranteed · 0% Fraud Risk</div>
         </div>
       </div>
     </div>
 
     <!-- 30-60-90 DAY SPAIN LARGE ACCOUNTS RAMP PLAN -->
-    <div id="ramp-plan-30-60-90" class="bg-alma-card p-5 rounded-xl border border-alma-border space-y-4 shadow-lg">
-      <div class="border-b border-slate-800 pb-3 flex justify-between items-center flex-wrap gap-2">
-        <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+    <div id="ramp-plan-30-60-90" class="alma-card p-5 rounded-xl space-y-4">
+      <div class="border-b border-alma-border pb-3 flex justify-between items-center flex-wrap gap-2">
+        <h3 class="text-xs font-bold text-alma-ink uppercase tracking-wider flex items-center gap-2">
           <span class="h-2.5 w-2.5 rounded-full bg-alma-brand"></span>
           30-60-90 Day Spain Large Accounts Ramp Plan
         </h3>
-        <span class="text-[11px] font-mono text-orange-300 bg-alma-brand/10 px-2.5 py-0.5 rounded-full border border-alma-brand/30">Territory Execution Blueprint</span>
+        <span class="text-[11px] font-semibold text-alma-brandDark bg-alma-peach px-2.5 py-0.5 rounded-full">25 Priority Targets</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- DAYS 1-30 -->
-        <div class="bg-slate-950/90 rounded-xl border border-orange-500/30 p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2.5">
+        <div class="bg-alma-cream rounded-xl border border-alma-border border-t-4 border-t-alma-brand p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-orange-300 bg-alma-brand/15 px-2 py-0.5 rounded border border-alma-brand/30">Days 1–30</span>
-              <span class="text-[10px] font-mono text-slate-500">Phase 01</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-alma-brandDark bg-alma-peach px-2 py-0.5 rounded-full">Days 1–30 · Wave 1</span>
             </div>
-            <h4 class="text-sm font-bold text-white">Foundation &amp; Warm Activation</h4>
-            <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
-              <li>Master Alma underwriting, <strong class="text-white">0% TAE vs. shared-fee</strong> structures (2x–12x), Adyen/Stripe/In-Page specs &amp; CRM/MEDDPICC hygiene.</li>
-              <li>Audit live checkouts of <strong class="text-white">Top-50 Spanish retailers</strong> (€10M–€1Bn+) across Home, Sports, Electronics &amp; Omnichannel Fashion (Klarna/seQura/Cetelem/PSP signals).</li>
-              <li>Activate warm <strong class="text-white">C-level &amp; Spanish e-commerce agency</strong> introductions to skip cold gates.</li>
+            <h4 class="text-sm font-bold text-alma-ink">Audit &amp; Fast-Track Hunting</h4>
+            <ul class="space-y-1.5 text-xs text-alma-slate leading-relaxed list-disc pl-4">
+              <li>Enrich top <strong class="text-alma-ink">25 targets</strong> (live BNPL, PSP, CMS &amp; POS audit).</li>
+              <li>Activate <strong class="text-alma-ink">FR parent &amp; Google C-level</strong> warm intros.</li>
+              <li>Run <strong class="text-alma-ink">15 targeted touches/day</strong> + custom ROI teasers.</li>
             </ul>
           </div>
-          <div class="pt-2 border-t border-slate-800/80">
-            <div class="text-[10px] font-mono text-orange-300 bg-alma-brand/10 border border-alma-brand/25 rounded-lg px-2.5 py-1.5 text-center font-semibold">
-              Target: 10–15 CFO / E-Com discoveries booked
-            </div>
+          <div class="text-[10px] font-bold text-alma-emerald bg-alma-emeraldBg rounded-lg px-2.5 py-1.5 text-center">
+            KPI: 12–15 discovery calls · 5–6 SQLs
           </div>
         </div>
 
         <!-- DAYS 31-60 -->
-        <div class="bg-slate-950/90 rounded-xl border border-indigo-500/30 p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2.5">
+        <div class="bg-alma-cream rounded-xl border border-alma-border border-t-4 border-t-alma-steel p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded border border-indigo-500/30">Days 31–60</span>
-              <span class="text-[10px] font-mono text-slate-500">Phase 02</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-alma-steel bg-alma-steelBg px-2 py-0.5 rounded-full">Days 31–60 · Wave 2</span>
             </div>
-            <h4 class="text-sm font-bold text-white">Outbound Engine &amp; Multi-Threading</h4>
-            <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
-              <li>Protect weekly multi-channel outbound blocks with <strong class="text-white">tailored CFO net-of-fee ROI simulations</strong> + partner co-selling.</li>
-              <li>Multi-thread Tier-1 deals across <strong class="text-white">Champion (Head of E-Com), Economic Buyer (CFO), IT/PSP &amp; Legal</strong>.</li>
-              <li>Close first fast-cycle <strong class="text-white">€10M–€50M merchants</strong> (4–8 week velocity) to build financed GMV momentum.</li>
+            <h4 class="text-sm font-bold text-alma-ink">Multi-Thread &amp; A/B Pilots</h4>
+            <ul class="space-y-1.5 text-xs text-alma-slate leading-relaxed list-disc pl-4">
+              <li>Launch <strong class="text-alma-ink">Tier 1B exec plays</strong> (Leroy Merlin, Decathlon, MediaMarkt, IKEA, Tendam).</li>
+              <li>Run CFO net-profit ROI workshops (Maisons du Monde template).</li>
+              <li>Propose low-risk <strong class="text-alma-ink">30-day 20% traffic A/B tests</strong>.</li>
             </ul>
           </div>
-          <div class="pt-2 border-t border-slate-800/80">
-            <div class="text-[10px] font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 rounded-lg px-2.5 py-1.5 text-center font-semibold">
-              Target: 3x+ pipeline coverage &amp; first logos live
-            </div>
+          <div class="text-[10px] font-bold text-alma-steel bg-alma-steelBg rounded-lg px-2.5 py-1.5 text-center">
+            KPI: 10–12 SQLs · €12M+ GMV pipeline
           </div>
         </div>
 
         <!-- DAYS 61-90 -->
-        <div class="bg-slate-950/90 rounded-xl border border-emerald-500/30 p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2.5">
+        <div class="bg-alma-cream rounded-xl border border-alma-border border-t-4 border-t-alma-emerald p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">Days 61–90</span>
-              <span class="text-[10px] font-mono text-slate-500">Phase 03</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-alma-emerald bg-alma-emeraldBg px-2 py-0.5 rounded-full">Days 61–90 · Wave 3</span>
             </div>
-            <h4 class="text-sm font-bold text-white">Tier-1 Closings &amp; Repeatable Scale</h4>
-            <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
-              <li>Close late-stage <strong class="text-white">€50M–€500M+ omnichannel &amp; pure-player</strong> evaluations (Online + POS) with smooth CS/Onboarding handoff.</li>
-              <li>Feed structured <strong class="text-white">Spain competitive win/loss intel</strong> (Klarna, seQura, legacy banks) back to Iberia Leadership &amp; RevOps.</li>
-              <li>Lock in repeatable quarterly outbound + partner cadence for <strong class="text-white">Q2–Q4 quota attainment</strong>.</li>
+            <h4 class="text-sm font-bold text-alma-ink">Close &amp; Scale Repeatability</h4>
+            <ul class="space-y-1.5 text-xs text-alma-slate leading-relaxed list-disc pl-4">
+              <li>Close first <strong class="text-alma-ink">1–2 flagship logos</strong> (3–4 by Month 6).</li>
+              <li>Smooth AM launch handoff for Q1 GMV ramp.</li>
+              <li>Expand outbound to Q2 <strong class="text-alma-ink">Tier 2 wave (33 accounts)</strong>.</li>
             </ul>
           </div>
-          <div class="pt-2 border-t border-slate-800/80">
-            <div class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-center font-semibold">
-              Target: Quota run rate &amp; flagship Spain logos
-            </div>
+          <div class="text-[10px] font-bold text-alma-emerald bg-alma-emeraldBg rounded-lg px-2.5 py-1.5 text-center">
+            KPI: 1–2 closes · 4x quota coverage
           </div>
         </div>
       </div>
@@ -617,50 +614,50 @@
 
   <!-- INTERACTIVE ALMA IN-PAGE CHECKOUT MODAL (ZERO REDIRECT) -->
   <div id="alma-inpage-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="handleModalBackdropClick(event)">
-    <div class="modal-pop bg-white text-slate-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-      <!-- Modal Header -->
-      <div class="bg-slate-950 text-white px-5 py-3.5 flex items-center justify-between">
+    <div class="modal-pop bg-white text-alma-ink w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-alma-border">
+      <!-- Modal Header (Alma Coral — no black!) -->
+      <div class="bg-alma-brand text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="h-7 w-7 rounded-lg bg-alma-brand text-white font-extrabold text-sm flex items-center justify-center">a.</div>
+          <div class="h-7 w-7 rounded-lg bg-white text-alma-brand font-extrabold text-sm flex items-center justify-center">a.</div>
           <div>
-            <div class="text-xs font-bold leading-tight">Alma In-Page Checkout <span class="text-[10px] font-mono text-orange-400 ml-1">DEMO UX</span></div>
-            <div class="text-[10px] text-slate-400 flex items-center gap-1">
-              <span class="text-emerald-400">🔒</span> Pago 100% seguro sin salir de la tienda
+            <div class="text-xs font-bold leading-tight">Alma In-Page Checkout <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded ml-1">DEMO</span></div>
+            <div class="text-[10px] text-alma-peachSoft flex items-center gap-1">
+              <span>✓</span> Pago 100% seguro sin salir de la tienda
             </div>
           </div>
         </div>
-        <button onclick="closeInPageModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1" aria-label="Cerrar">&times;</button>
+        <button onclick="closeInPageModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Cerrar">&times;</button>
       </div>
 
       <!-- Stepper -->
-      <div class="px-5 pt-3 pb-2 bg-slate-50 border-b border-slate-200 flex items-center gap-2 text-[10px] font-bold">
+      <div class="px-5 pt-3 pb-2 bg-alma-cream border-b border-alma-border flex items-center gap-2 text-[10px] font-bold">
         <span id="modal-step-ind-1" class="px-2 py-0.5 rounded-full bg-alma-brand text-white">1. Plan</span>
-        <span class="text-slate-300">→</span>
-        <span id="modal-step-ind-2" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">2. Validación</span>
-        <span class="text-slate-300">→</span>
-        <span id="modal-step-ind-3" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">3. Confirmado</span>
+        <span class="text-alma-muted">→</span>
+        <span id="modal-step-ind-2" class="px-2 py-0.5 rounded-full bg-alma-peach text-alma-brandDark">2. Validación</span>
+        <span class="text-alma-muted">→</span>
+        <span id="modal-step-ind-3" class="px-2 py-0.5 rounded-full bg-alma-peach text-alma-brandDark">3. Confirmado</span>
       </div>
 
       <!-- STEP 1: Plan & Calendar -->
       <div id="modal-step-1" class="p-5 space-y-4">
         <div class="flex items-baseline justify-between">
           <div>
-            <div class="text-[11px] text-slate-500">Importe del pedido</div>
-            <div id="modal-total-amount" class="text-xl font-extrabold font-mono text-slate-900">243,00 €</div>
+            <div class="text-[11px] text-alma-muted">Importe del pedido</div>
+            <div id="modal-total-amount" class="text-xl font-extrabold font-mono text-alma-ink">877,50 €</div>
           </div>
           <div class="text-right">
             <div id="modal-plan-label" class="text-xs font-bold text-alma-brand">Paga en 3x con Alma</div>
-            <div id="modal-tae-label" class="text-[10px] font-mono text-emerald-700 font-semibold">0% TAE</div>
+            <div id="modal-tae-label" class="text-[10px] font-mono text-alma-emerald font-semibold">0% TAE</div>
           </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Calendario exacto de cargos</div>
-          <div id="modal-schedule" class="space-y-1.5 text-xs font-mono text-slate-800"></div>
+        <div class="bg-alma-cream border border-alma-border rounded-xl p-3 space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-alma-muted mb-1">Calendario exacto de cargos</div>
+          <div id="modal-schedule" class="space-y-1.5 text-xs font-mono text-alma-ink"></div>
         </div>
 
-        <div class="text-[11px] text-slate-600 bg-orange-50/70 border border-orange-200/80 rounded-lg px-3 py-2">
-          <strong>Merchant-first:</strong> el comprador permanece en el dominio de tu tienda. Alma <strong>no</strong> redirige a una app de terceros ni muestra marcas de la competencia.
+        <div class="text-[11px] text-alma-slate bg-alma-peachSoft border border-alma-peach rounded-lg px-3 py-2">
+          <strong class="text-alma-brandDark">Merchant-first:</strong> el comprador permanece en el dominio de tu tienda. Alma <strong>no</strong> redirige a una app de terceros ni revende tus datos.
         </div>
 
         <button onclick="goToModalStep(2)" class="w-full bg-alma-brand hover:bg-alma-brandDark text-white font-bold text-sm py-2.5 rounded-xl transition-all shadow-sm">
@@ -670,27 +667,27 @@
 
       <!-- STEP 2: Instant Validation (Demo UX only) -->
       <div id="modal-step-2" class="hidden p-5 space-y-3.5">
-        <div class="text-[11px] bg-blue-50 text-blue-800 border border-blue-200 rounded-lg px-3 py-2">
-          <strong>Simulación visual:</strong> datos ficticios pre-rellenados (no se envía ningún cargo real ni se guarda información).
+        <div class="text-[11px] bg-alma-steelBg text-alma-steel border border-alma-steel/20 rounded-lg px-3 py-2">
+          <strong>Simulación visual:</strong> datos ficticios pre-rellenados (no se envía ningún cargo real).
         </div>
 
         <div class="space-y-2.5 text-xs">
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Teléfono móvil (verificación SMS)</label>
-            <input type="text" value="+34 600 000 000" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 font-mono text-slate-800">
+            <label class="block text-[10px] font-bold uppercase text-alma-muted mb-1">Teléfono móvil (verificación SMS)</label>
+            <input type="text" value="+34 600 000 000" readonly class="w-full bg-alma-cream border border-alma-border rounded-lg px-3 py-2 font-mono text-alma-ink">
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tarjeta de prueba (demo UX)</label>
-            <input type="text" value="•••• •••• •••• 4242   |   12/29   |   CVC •••" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 font-mono text-slate-800">
+            <label class="block text-[10px] font-bold uppercase text-alma-muted mb-1">Tarjeta de prueba (demo UX)</label>
+            <input type="text" value="•••• •••• •••• 4242   |   12/29   |   CVC •••" readonly class="w-full bg-alma-cream border border-alma-border rounded-lg px-3 py-2 font-mono text-alma-ink">
           </div>
-          <div class="flex items-center justify-between text-[11px] bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-            <span class="text-slate-600">Cargo hoy (1ª cuota):</span>
-            <span id="modal-first-charge" class="font-mono font-extrabold text-slate-900">81,00 €</span>
+          <div class="flex items-center justify-between text-[11px] bg-alma-peachSoft px-3 py-2 rounded-lg border border-alma-peach">
+            <span class="text-alma-slate">Cargo hoy (1ª cuota):</span>
+            <span id="modal-first-charge" class="font-mono font-extrabold text-alma-ink">292,50 €</span>
           </div>
         </div>
 
         <div class="flex gap-2 pt-1">
-          <button onclick="goToModalStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <button onclick="goToModalStep(1)" class="px-4 py-2.5 rounded-xl border border-alma-border text-xs font-semibold text-alma-slate hover:bg-alma-cream">
             ← Atrás
           </button>
           <button onclick="goToModalStep(3)" class="flex-1 bg-alma-brand hover:bg-alma-brandDark text-white font-bold text-sm py-2.5 rounded-xl transition-all shadow-sm">
@@ -702,25 +699,25 @@
       <!-- STEP 3: Dual Confirmation View (Buyer + CFO) -->
       <div id="modal-step-3" class="hidden p-5 space-y-3.5">
         <div class="text-center space-y-1">
-          <div class="h-11 w-11 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-extrabold">✓</div>
-          <h4 class="text-base font-extrabold text-slate-900">¡Pago aprobado al instante!</h4>
-          <p class="text-[11px] text-slate-500">El cliente termina la compra en segundos sin abandonar tu checkout.</p>
+          <div class="h-11 w-11 mx-auto rounded-full bg-alma-emeraldBg text-alma-emerald flex items-center justify-center text-xl font-extrabold">✓</div>
+          <h4 class="text-base font-serif font-bold text-alma-ink">¡Pago aprobado al instante!</h4>
+          <p class="text-[11px] text-alma-muted">El cliente termina la compra en segundos sin abandonar tu checkout.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-            <div class="text-[10px] font-extrabold uppercase text-slate-500">Vista Comprador</div>
-            <div id="modal-buyer-summary" class="font-semibold text-slate-900">1ª cuota de 81,00 € pagada hoy.</div>
-            <div class="text-slate-600">Resto de plazos automáticos cada 30 días. Cero papeleo.</div>
+          <div class="bg-alma-cream border border-alma-border rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-alma-muted">Vista Comprador</div>
+            <div id="modal-buyer-summary" class="font-semibold text-alma-ink">1ª cuota pagada hoy.</div>
+            <div class="text-alma-slate">Resto de plazos automáticos cada 30 días. Cero papeleo.</div>
           </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
-            <div class="text-[10px] font-extrabold uppercase text-emerald-700">Vista CFO / Comercio</div>
-            <div id="modal-cfo-summary" class="font-extrabold font-mono text-emerald-900">243,00 € garantizados</div>
-            <div class="text-emerald-800">Cobro en <strong>7 días</strong> · <strong>0% riesgo</strong> de fraude o impago.</div>
+          <div class="bg-alma-emeraldBg border border-alma-emerald/30 rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-alma-emerald">Vista CFO / Comercio</div>
+            <div id="modal-cfo-summary" class="font-extrabold font-mono text-alma-emerald">877,50 € garantizados</div>
+            <div class="text-alma-slate">Cobro en <strong>7 días</strong> · <strong>0% riesgo</strong> de impago.</div>
           </div>
         </div>
 
-        <button onclick="closeInPageModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition-all">
+        <button onclick="closeInPageModal()" class="w-full bg-alma-brand hover:bg-alma-brandDark text-white font-bold text-xs py-2.5 rounded-xl transition-all">
           Volver al simulador CFO
         </button>
       </div>
@@ -728,13 +725,13 @@
   </div>
 
   <!-- FOOTER -->
-  <footer class="border-t border-alma-border bg-alma-bg py-4 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+  <footer class="border-t border-alma-border bg-white py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-alma-muted flex flex-col sm:flex-row justify-between items-center gap-2">
       <div>
-        Designed for <span class="text-slate-300 font-semibold">Alma Large Accounts Spain — CFO &amp; In-Page UX Demonstrations</span>
+        Prepared for <span class="text-alma-ink font-semibold">Alma Large Accounts Spain — CFO &amp; In-Page UX Demonstrations</span>
       </div>
-      <div class="font-mono text-[11px] text-slate-400">
-        Enrique García-Collado | MEDDPICC Value Selling &amp; Technical GTM
+      <div class="font-mono text-[11px] text-alma-brandDark">
+        Enrique García-Collado · Value Selling &amp; Technical GTM
       </div>
     </div>
   </footer>
@@ -745,13 +742,14 @@
     let pipelineChartInstance = null;
     let selectedPlan = 3;
     let feeMode = 'merchant'; // 'merchant' | 'shared'
-    let currentBasketEUR = 243;
+    let currentBasketEUR = 877.5;
 
     const PRESETS = {
+      maxcolchon:  { visitors: 650000,  conv: 1.4, aov: 650, adoption: 25, lift: 35, margin: 48, takeRate: 2.8 },
+      create:      { visitors: 1500000, conv: 1.9, aov: 290, adoption: 20, lift: 32, margin: 42, takeRate: 2.6 },
       home:        { visitors: 1200000, conv: 1.5, aov: 420, adoption: 22, lift: 38, margin: 48, takeRate: 2.5 },
       sports:      { visitors: 1500000, conv: 2.2, aov: 180, adoption: 16, lift: 35, margin: 42, takeRate: 2.5 },
-      electronics: { visitors: 2000000, conv: 1.8, aov: 340, adoption: 20, lift: 30, margin: 26, takeRate: 2.2 },
-      fashion:     { visitors: 2500000, conv: 2.5, aov: 130, adoption: 14, lift: 28, margin: 55, takeRate: 2.5 }
+      electronics: { visitors: 2000000, conv: 1.8, aov: 340, adoption: 20, lift: 30, margin: 26, takeRate: 2.2 }
     };
 
     function formatEUR(val) {
@@ -787,10 +785,10 @@
         if (!btn) return;
         if (p === n) {
           btn.classList.add('plan-pill-active');
-          btn.classList.remove('text-slate-700');
+          btn.classList.remove('text-alma-slate', 'bg-white');
         } else {
           btn.classList.remove('plan-pill-active');
-          btn.classList.add('text-slate-700');
+          btn.classList.add('text-alma-slate', 'bg-white');
         }
       });
       calculateImpact();
@@ -801,11 +799,11 @@
       const mBtn = document.getElementById('fee-merchant');
       const sBtn = document.getElementById('fee-shared');
       if (mode === 'merchant') {
-        mBtn.className = 'flex-1 py-1 px-2 rounded-md bg-slate-900 text-white font-semibold transition-all';
-        sBtn.className = 'flex-1 py-1 px-2 rounded-md text-slate-600 font-semibold hover:text-slate-900 transition-all';
+        mBtn.className = 'flex-1 py-1.5 px-2 rounded-md bg-alma-brand text-white font-semibold transition-all';
+        sBtn.className = 'flex-1 py-1.5 px-2 rounded-md text-alma-slate font-semibold hover:text-alma-ink transition-all';
       } else {
-        sBtn.className = 'flex-1 py-1 px-2 rounded-md bg-slate-900 text-white font-semibold transition-all';
-        mBtn.className = 'flex-1 py-1 px-2 rounded-md text-slate-600 font-semibold hover:text-slate-900 transition-all';
+        sBtn.className = 'flex-1 py-1.5 px-2 rounded-md bg-alma-brand text-white font-semibold transition-all';
+        mBtn.className = 'flex-1 py-1.5 px-2 rounded-md text-alma-slate font-semibold hover:text-alma-ink transition-all';
       }
       calculateImpact();
     }
@@ -820,12 +818,12 @@
         uxPanel.classList.remove('hidden');
         sdkPanel.classList.add('hidden');
         uxBtn.className = 'tab-active py-1.5 px-2 rounded-md transition-all';
-        sdkBtn.className = 'text-slate-400 hover:text-white py-1.5 px-2 rounded-md transition-all font-mono';
+        sdkBtn.className = 'text-alma-slate hover:text-alma-ink py-1.5 px-2 rounded-md transition-all font-mono';
       } else {
         uxPanel.classList.add('hidden');
         sdkPanel.classList.remove('hidden');
         sdkBtn.className = 'tab-active py-1.5 px-2 rounded-md transition-all font-mono';
-        uxBtn.className = 'text-slate-400 hover:text-white py-1.5 px-2 rounded-md transition-all';
+        uxBtn.className = 'text-alma-slate hover:text-alma-ink py-1.5 px-2 rounded-md transition-all';
         updateSdkSnippet();
       }
     }
@@ -844,7 +842,7 @@
     }
 
     function getScheduleRows(basket, n, mode) {
-      const takeRate = parseFloat(document.getElementById('input-take-rate')?.value || '2.5') / 100;
+      const takeRate = parseFloat(document.getElementById('input-take-rate')?.value || '2.8') / 100;
       const buyerFeePct = getBuyerShareRate(takeRate, n, mode);
       const buyerFee = basket * buyerFeePct;
       const baseInstallment = basket / n;
@@ -862,7 +860,6 @@
       const basket = currentBasketEUR;
       document.getElementById('widget-basket').innerText = formatEURDecimals(basket);
 
-      // Eligibility indicator for 10x / 12x
       const eligNote = document.getElementById('plan-eligibility-note');
       if (selectedPlan >= 10 && basket < 150) {
         eligNote.classList.remove('hidden');
@@ -878,27 +875,27 @@
       const taeBadge = document.getElementById('widget-tae-badge');
       if (feeMode === 'merchant') {
         taeBadge.innerText = '0% TAE';
-        taeBadge.className = 'text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded';
+        taeBadge.className = 'text-[10px] font-mono font-bold bg-alma-emeraldBg text-alma-emerald px-1.5 py-0.5 rounded';
       } else {
         taeBadge.innerText = `Comisión comprador ~${(buyerFeePct * 100).toFixed(1)}%`;
-        taeBadge.className = 'text-[10px] font-mono font-bold bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded';
+        taeBadge.className = 'text-[10px] font-mono font-bold bg-alma-peach text-alma-brandDark px-1.5 py-0.5 rounded';
       }
 
       const schedContainer = document.getElementById('widget-schedule-list');
       let html = '';
       if (rows.length <= 4) {
         html = rows.map(r =>
-          `<div class="flex justify-between"><span>${r.index}/${selectedPlan} · ${r.label}</span><span class="font-bold text-slate-900">${formatEURDecimals(r.amount)}</span></div>`
+          `<div class="flex justify-between"><span>${r.index}/${selectedPlan} · ${r.label}</span><span class="font-bold text-alma-ink">${formatEURDecimals(r.amount)}</span></div>`
         ).join('');
       } else {
         const first = rows[0];
         const second = rows[1];
         const last = rows[rows.length - 1];
         html = `
-          <div class="flex justify-between"><span>1/${selectedPlan} · ${first.label}</span><span class="font-bold text-slate-900">${formatEURDecimals(first.amount)}</span></div>
-          <div class="flex justify-between"><span>2/${selectedPlan} · ${second.label}</span><span class="font-bold text-slate-900">${formatEURDecimals(second.amount)}</span></div>
-          <div class="text-[10px] text-slate-400 text-center">… cuotas mensuales intermedias (${selectedPlan - 3}× ${formatEURDecimals(baseInstallment)}) …</div>
-          <div class="flex justify-between"><span>${selectedPlan}/${selectedPlan} · ${last.label}</span><span class="font-bold text-slate-900">${formatEURDecimals(last.amount)}</span></div>
+          <div class="flex justify-between"><span>1/${selectedPlan} · ${first.label}</span><span class="font-bold text-alma-ink">${formatEURDecimals(first.amount)}</span></div>
+          <div class="flex justify-between"><span>2/${selectedPlan} · ${second.label}</span><span class="font-bold text-alma-ink">${formatEURDecimals(second.amount)}</span></div>
+          <div class="text-[10px] text-alma-muted text-center">… cuotas mensuales intermedias (${selectedPlan - 3}× ${formatEURDecimals(baseInstallment)}) …</div>
+          <div class="flex justify-between"><span>${selectedPlan}/${selectedPlan} · ${last.label}</span><span class="font-bold text-alma-ink">${formatEURDecimals(last.amount)}</span></div>
         `;
       }
       schedContainer.innerHTML = html;
@@ -968,12 +965,12 @@
 
       statusEl.classList.remove('hidden');
       if (!merchantId) {
-        statusEl.className = 'text-[10px] font-mono text-amber-400';
+        statusEl.className = 'text-[10px] font-mono text-amber-700';
         statusEl.innerText = 'Introduce un Merchant ID válido de Alma (Test o Live) para cargar el SDK.';
         return;
       }
 
-      statusEl.className = 'text-[10px] font-mono text-slate-300';
+      statusEl.className = 'text-[10px] font-mono text-alma-slate';
       statusEl.innerText = 'Cargando @alma/widgets@4.x desde jsDelivr...';
       container.classList.remove('hidden');
       container.innerHTML = '<div id="alma-real-widget-slot"></div>';
@@ -987,10 +984,10 @@
             purchaseAmount: Math.round(currentBasketEUR * 100),
             locale: 'es'
           });
-          statusEl.className = 'text-[10px] font-mono text-emerald-400';
+          statusEl.className = 'text-[10px] font-mono text-alma-emerald';
           statusEl.innerText = `SDK montado en modo ${mode} (${Math.round(currentBasketEUR * 100)} cts).`;
         } catch (err) {
-          statusEl.className = 'text-[10px] font-mono text-rose-400';
+          statusEl.className = 'text-[10px] font-mono text-alma-coralErr';
           statusEl.innerText = 'Error al inicializar SDK: ' + (err.message || err);
         }
       };
@@ -1010,7 +1007,7 @@
         script.src = 'https://cdn.jsdelivr.net/npm/@alma/widgets@4.x/dist/widgets.umd.js';
         script.onload = initWidget;
         script.onerror = () => {
-          statusEl.className = 'text-[10px] font-mono text-rose-400';
+          statusEl.className = 'text-[10px] font-mono text-alma-coralErr';
           statusEl.innerText = 'No se pudo descargar @alma/widgets@4.x desde CDN.';
         };
         document.head.appendChild(script);
@@ -1035,7 +1032,7 @@
         schedEl.innerHTML = `
           <div class="flex justify-between"><span>1/${selectedPlan} · ${rows[0].label}</span><span class="font-bold">${formatEURDecimals(rows[0].amount)}</span></div>
           <div class="flex justify-between"><span>2/${selectedPlan} · ${rows[1].label}</span><span class="font-bold">${formatEURDecimals(rows[1].amount)}</span></div>
-          <div class="text-[10px] text-slate-400 text-center">… ${selectedPlan - 3} cuotas mensuales adicionales …</div>
+          <div class="text-[10px] text-alma-muted text-center">… ${selectedPlan - 3} cuotas mensuales adicionales …</div>
           <div class="flex justify-between"><span>${selectedPlan}/${selectedPlan} · ${rows[rows.length - 1].label}</span><span class="font-bold">${formatEURDecimals(rows[rows.length - 1].amount)}</span></div>
         `;
       }
@@ -1069,9 +1066,9 @@
         if (s === step) {
           ind.className = 'px-2 py-0.5 rounded-full bg-alma-brand text-white';
         } else if (s < step) {
-          ind.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          ind.className = 'px-2 py-0.5 rounded-full bg-alma-emeraldBg text-alma-emerald';
         } else {
-          ind.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-500';
+          ind.className = 'px-2 py-0.5 rounded-full bg-alma-peach text-alma-brandDark';
         }
       });
     }
@@ -1109,7 +1106,6 @@
       const netAnnualLift = projectedAnnualGMV - baseAnnualGMV;
       const liftPercentage = (netAnnualLift / baseAnnualGMV) * 100;
 
-      // Net-of-fee CFO economics (synced to Fee compartido & selected plan)
       const buyerShareRate = getBuyerShareRate(takeRate, selectedPlan, feeMode);
       const effectiveMerchantTakeRate = Math.max(0, takeRate - buyerShareRate);
       const almaFeeCost = bnplGMV * effectiveMerchantTakeRate;
@@ -1142,13 +1138,13 @@
         : `${paybackMultiple.toFixed(1)}x gross margin return on fee`;
 
       if (isZeroMerchantFee || paybackMultiple >= 1.0) {
-        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-alma-mint mt-1';
-        multEl.className = 'text-[10px] text-emerald-300 font-mono font-semibold mt-1';
-        paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-emerald-500/40 shadow-sm';
+        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-alma-emerald mt-1';
+        multEl.className = 'text-[10px] text-alma-emerald font-mono font-bold mt-1';
+        paybackCard.className = 'bg-alma-emeraldBg p-4 rounded-xl border border-alma-emerald/40 shadow-sm';
       } else {
-        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-rose-400 mt-1';
-        multEl.className = 'text-[10px] text-amber-300 font-mono font-semibold mt-1';
-        paybackCard.className = 'bg-slate-900/90 p-4 rounded-xl border border-rose-500/40 shadow-sm';
+        profitEl.className = 'text-lg sm:text-xl font-mono font-extrabold text-alma-coralErr mt-1';
+        multEl.className = 'text-[10px] text-alma-coralErr font-mono font-bold mt-1';
+        paybackCard.className = 'bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm';
       }
 
       const feeLabelText = feeMode === 'shared'
@@ -1157,7 +1153,7 @@
       const paybackText = isZeroMerchantFee ? '100% covered by buyer share' : `pays back the Alma fee ${paybackMultiple.toFixed(1)}x`;
 
       document.getElementById('summary-headline').innerHTML =
-        `Net of Alma’s ${feeLabelText}, this merchant captures <span class="text-alma-mint font-mono">${netGMVAfterFee >= 0 ? '+' : ''}${formatEUR(netGMVAfterFee)}</span> in Net Annual GMV (${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}%).`;
+        `Net of Alma’s ${feeLabelText}, this merchant captures <span class="text-alma-emerald font-mono">${netGMVAfterFee >= 0 ? '+' : ''}${formatEUR(netGMVAfterFee)}</span> in Net Annual GMV (${netLiftAfterFeePct >= 0 ? '+' : ''}${netLiftAfterFeePct.toFixed(2)}%).`;
 
       document.getElementById('summary-subtext').innerText =
         `Gross lift of ${formatEUR(netAnnualLift)} (+${liftPercentage.toFixed(1)}%) minus ${formatEUR(almaFeeCost)} estimated merchant fee across ${Math.round(bnplOrdersAnnual).toLocaleString('es-ES')} financed orders. At ${Math.round(grossMargin * 100)}% gross margin, incremental profit ${paybackText} (${netProfitAfterFee >= 0 ? '+' : ''}${formatEUR(netProfitAfterFee)} net profit impact).`;
@@ -1174,9 +1170,9 @@
           labels: ['Baseline GMV (Current)', 'Projected GMV (With Alma)'],
           datasets: [{
             data: [0, 0],
-            backgroundColor: ['#1F2937', '#FA5022'],
-            borderColor: ['#374151', '#FB923C'],
-            borderWidth: 1.5,
+            backgroundColor: ['#5C677D', '#FA5022'],
+            borderColor: ['#4A5568', '#D83E14'],
+            borderWidth: 1,
             borderRadius: 8
           }]
         },
@@ -1188,8 +1184,18 @@
             tooltip: { callbacks: { label: (ctx) => ' GMV: ' + formatEUR(ctx.raw) } }
           },
           scales: {
-            y: { grid: { color: '#1F2937' }, ticks: { color: '#9CA3AF', font: { family: 'JetBrains Mono', size: 10 } } },
-            x: { grid: { display: false }, ticks: { color: '#F3F4F6', font: { weight: 'bold' } } }
+            y: {
+              grid: { color: '#EFE6E1' },
+              ticks: {
+                color: '#5A5A6E',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => '€' + (v / 1000000).toFixed(0) + 'M'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#1A1A2E', font: { weight: 'bold', size: 11 } }
+            }
           }
         }
       });
@@ -1198,15 +1204,17 @@
       pipelineChartInstance = new Chart(ctxPipe, {
         type: 'line',
         data: {
-          labels: ['M1 (Launch)', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10 (Q4 Prep)', 'M11 (Black Fri)', 'M12 (Xmas)'],
+          labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10 (Q4)', 'M11 (BF)', 'M12 (Xmas)'],
           datasets: [{
             label: 'Monthly Net Lift (€)',
             data: [],
-            borderColor: '#10B981',
-            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderColor: '#117A3E',
+            backgroundColor: 'rgba(17, 122, 62, 0.12)',
             fill: true,
             tension: 0.4,
-            pointBackgroundColor: '#10B981',
+            pointBackgroundColor: '#117A3E',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 1.5,
             pointRadius: 4
           }]
         },
@@ -1215,11 +1223,21 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ' Monthly Net Revenue Lift: ' + formatEUR(ctx.raw) } }
+            tooltip: { callbacks: { label: (ctx) => ' Monthly Lift: ' + formatEUR(ctx.raw) } }
           },
           scales: {
-            y: { grid: { color: '#1F2937' }, ticks: { color: '#9CA3AF', font: { family: 'JetBrains Mono', size: 10 } } },
-            x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 10 } } }
+            y: {
+              grid: { color: '#EFE6E1' },
+              ticks: {
+                color: '#5A5A6E',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => '€' + Math.round(v / 1000) + 'K'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#5A5A6E', font: { size: 10 } }
+            }
           }
         }
       });
@@ -1237,7 +1255,7 @@
     }
 
     function resetDefaults() {
-      applyPreset('sports');
+      applyPreset('maxcolchon');
     }
 
     function copyExecutiveSummary() {
@@ -1271,7 +1289,7 @@
           calculateImpact();
         });
       });
-      calculateImpact();
+      applyPreset('maxcolchon');
     };
   </script>
 
